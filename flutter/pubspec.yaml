@@ -1,0 +1,10 @@
+name: auth_demo
+publish_to: "none"
+
+environment:
+  sdk: ^3.10.0-290.4.beta
+
+workspace:
+  - app
+  - packages/feature/feature_login
+  - packages/feature/feature_account
