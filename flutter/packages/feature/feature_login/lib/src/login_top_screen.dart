@@ -16,6 +16,20 @@ class LoginTopScreen extends StatefulWidget {
 }
 
 class _LoginTopScreenState extends State<LoginTopScreen> {
+  Future<void> _signInAnonymously() async {
+    try {
+      await FirebaseAuth.instance.signInAnonymously();
+      widget.onNavigateToMain();
+    } catch (e) {
+      debugPrint('Anonymous login failed: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('ゲストログインに失敗しました')));
+      }
+    }
+  }
+
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
@@ -127,6 +141,14 @@ class _LoginTopScreenState extends State<LoginTopScreen> {
                 // icon: Image.asset('assets/google_logo.png', height: 24),
                 label: const Text('Googleでログイン'),
                 onPressed: () => _signInWithGoogle(context),
+              ),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                onPressed: _signInAnonymously,
+                child: const Text('ゲストでログイン'),
               ),
             ),
           ],

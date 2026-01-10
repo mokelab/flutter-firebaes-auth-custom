@@ -149,7 +149,12 @@ class LinkAccountViewModel extends _$LinkAccountViewModel {
       // 再度連携状態を取得
       await fetchLinkState();
     } catch (e) {
-      state = ErrorState('idToken取得またはリクエストに失敗しました: $e');
+      if (e is DioException && e.response != null) {
+        debugPrint('DioError response data: \\${e.response?.data}');
+        state = ErrorState('リンクに失敗しました: \\${e.response?.data}');
+      } else {
+        state = ErrorState('idToken取得またはリクエストに失敗しました: $e');
+      }
     }
   }
 }
