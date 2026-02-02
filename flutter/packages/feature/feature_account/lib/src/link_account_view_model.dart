@@ -146,6 +146,15 @@ class LinkAccountViewModel extends _$LinkAccountViewModel {
         options: Options(headers: {'Authorization': 'Bearer $idToken'}),
       );
       debugPrint('link-with-custom response: \\${linkResponse.data}');
+      // 匿名→通常アカウント連携時のカスタムトークンでサインインし直し
+      if (linkResponse.data['customToken'] != null) {
+        final customToken = linkResponse.data['customToken'];
+        // カスタムトークンでサインインし直す
+        await FirebaseAuth.instance.signInWithCustomToken(customToken);
+        debugPrint('Signed in with custom token after linking.');
+      } else {
+        debugPrint('No customToken in link response.');
+      }
       // 再度連携状態を取得
       await fetchLinkState();
     } catch (e) {
