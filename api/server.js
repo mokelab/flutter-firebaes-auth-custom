@@ -101,11 +101,13 @@ app.post("/link-with-custom", async (req, res) => {
       .json({ error: "idToken is required in Authorization header" });
   }
   let firebaseUid;
+  let isAnonymous = false;
   try {
     // Firebase Admin SDKでidTokenを検証
     const decodedToken = await admin.auth().verifyIdToken(idToken);
     // 検証成功時はFirebase UIDを取得
     firebaseUid = decodedToken.uid;
+    isAnonymous = decodedToken.firebase.sign_in_provider === "anonymous";
   } catch (error) {
     // 検証失敗時はエラーを返す
     return res
@@ -129,6 +131,13 @@ app.post("/link-with-custom", async (req, res) => {
   }
   // subとFirebase UIDを紐付けて保存
   subToFirebaseUidMap[sub] = firebaseUid;
+  // 匿名ユーザーだった場合はカスタムトークンを発行して返す
+  if (isAnonymous) {
+    const customToken = await admin.auth().createCustomToken(firebaseUid);
+    return res
+      .status(200)
+      .json({ message: "Account linked successfully", customToken });
+  }
   res.status(200).json({ message: "Account linked successfully" });
 });
 
